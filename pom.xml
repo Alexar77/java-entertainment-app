@@ -11,4 +11,21 @@
         <maven.compiler.target>15</maven.compiler.target>
         <exec.mainClass>com.mycompany.entertainment.EntertainmentApp</exec.mainClass>
     </properties>
+    <build>
+        <finalName>entertainment-app</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>${exec.mainClass}</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

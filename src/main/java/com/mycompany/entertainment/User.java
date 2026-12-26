@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.entertainment;
 
 /**
@@ -17,7 +13,7 @@ public class User {
     private  String fullName;
     private  String email;
     private  String password;
-    private  Map<String, Integer> ratings; // Key: entertainment id, Value: user rating
+    private  Map<Integer, Integer> ratings; // Key: entertainment id, Value: user rating
     private  List<Person> favoriteActors; // List of favorite actors
     private  List<Person> favoriteDirectors; // List of favorite directors
 
@@ -45,7 +41,7 @@ public class User {
     }
 
 
-    public Map<String, Integer> getRatings() {
+    public Map<Integer, Integer> getRatings() {
         return ratings;
     }
 
@@ -68,8 +64,4 @@ public class User {
         this.favoriteDirectors.add(director);
     }
 
-
-    public int getRatingForShow(String showId) {
-        return this.ratings.getOrDefault(showId, -1);
-    }
 }

@@ -1,8 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Project/Maven2/JavaApp/src/main/java/${packagePath}/${mainClassName}.java to edit this template
- */
-
 package com.mycompany.entertainment;
 
 /**
@@ -11,33 +6,27 @@ package com.mycompany.entertainment;
  */
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Scanner;
-
-
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Scanner;
-
 
 public class EntertainmentApp {
     private static  List<Movie> movies = new ArrayList<>();
 
     private static  List<Series> serie = new ArrayList<>();
-    private static  Map<String, Person> persons = new HashMap<>();
+    private static  Map<String, Person> persons = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private static  Scanner scanner = new Scanner(System.in);
 
-    private static  Map<String, User> users = new HashMap<>(); // Key: email, Value: User object
+    private static  Map<String, User> users = new TreeMap<>(String.CASE_INSENSITIVE_ORDER); // Key: email, Value: User object
 
 
     public static void main(String[] args) {
+        try {
+            run();
+        } catch (NoSuchElementException e) {
+            // The input ended before the user chose to exit
+            System.out.println("\nEnd of input. Goodbye!");
+        }
+    }
+
+    private static void run() {
 
 
         // The following functions register the predefined movies, series and actors to the application
@@ -95,15 +84,15 @@ public class EntertainmentApp {
                                     System.out.println("Type: Movie");
                                     System.out.println("Genre: " + movie.getGenre());
                                     System.out.println("Director: " + movie.getDirector().getFullName());
-                                    Double averageRating = calculateAverageRatingForShow(movie.getTitle());
+                                    Double averageRating = calculateAverageRatingForShow(movie.getId());
                                     if (averageRating!= null) {
-                                        System.out.println("Average rating : " + calculateAverageRatingForShow(movie.getTitle()));
+                                        System.out.println("Average rating : " + calculateAverageRatingForShow(movie.getId()));
                                     } else{
                                         System.out.println("Average rating : Not rated yet ");
                                     }
                                 }
                             } else {
-                                System.out.println("No movies found with the given ID or year of first release.");
+                                System.out.println("No movies found with the given title or year of first release.");
                             }
                             if (!foundSeries.isEmpty()) {
                                 System.out.println("Series Found:");
@@ -114,9 +103,9 @@ public class EntertainmentApp {
                                     System.out.println("Type: " + series.getType());
                                     System.out.println("Genre: " + series.getGenre());
                                     System.out.println("Director: " + series.getDirector().getFullName());
-                                    Double averageRating = calculateAverageRatingForShow(series.getTitle());
+                                    Double averageRating = calculateAverageRatingForShow(series.getId());
                                     if (averageRating!= null) {
-                                        System.out.println("Average rating : " + calculateAverageRatingForShow(series.getTitle()));
+                                        System.out.println("Average rating : " + calculateAverageRatingForShow(series.getId()));
                                     } else{
                                         System.out.println("Average rating : Not rated yet ");
                                     }
@@ -124,7 +113,7 @@ public class EntertainmentApp {
                                     System.out.println("Year of Last Season: " + (series.getLastSeasonYear() == 0 ? "Ongoing" : series.getLastSeasonYear()));
                                 }
                             } else {
-                                System.out.println("No series found with the given ID or year of first release.");
+                                System.out.println("No series found with the given title or year of first release.");
 
                             }
                         }
@@ -379,6 +368,10 @@ public class EntertainmentApp {
 
         System.out.print("Enter the year of the last season (or enter 0 if ongoing): ");
         int lastSeasonYear = getValidNumber(0,2030);
+        while (lastSeasonYear != 0 && lastSeasonYear < yearOfFirstRelease) {
+            System.out.print("The last season cannot be before " + yearOfFirstRelease + ". Enter the year again (or 0 if ongoing): ");
+            lastSeasonYear = getValidNumber(0,2030);
+        }
 
         // Create the series object with all the details
         Series series = new Series(title, yearOfFirstRelease, genre, countryOfProduction,
@@ -455,8 +448,7 @@ public class EntertainmentApp {
                     lastSeasonYear = 0;
                     System.out.println("Year of the last season updated successfully.");
                 } else {
-                    lastSeasonYear = Integer.parseInt(lastSeasonYearStr);
-                    System.out.println("Year of the last season updated successfully.");
+                    lastSeasonYear = parseLastSeasonYear(lastSeasonYearStr, series);
                 }
 
                 // Update the year of the last season
@@ -488,6 +480,21 @@ public class EntertainmentApp {
             // If the series was not found, notify the user
             System.out.println("No series found with the given title or identification code.");
         }
+    }
+
+    // Function to read the new year of the last season. If it is not a valid year, the old one is kept
+    private static int parseLastSeasonYear(String text, Series series) {
+        try {
+            int year = Integer.parseInt(text);
+            if (year >= series.getYearOfFirstRelease() && year <= 2030) {
+                System.out.println("Year of the last season updated successfully.");
+                return year;
+            }
+        } catch (NumberFormatException e) {
+            // Not a number, so the message below is shown
+        }
+        System.out.println("Not a valid year (" + series.getYearOfFirstRelease() + "-2030), so it was not changed.");
+        return series.getLastSeasonYear();
     }
 
     // The registerPerson function allows for the registration of a Person object in the system
@@ -585,6 +592,21 @@ public class EntertainmentApp {
             }
         }
         // If no series was found, return null
+        return null;
+    }
+
+    // Function to find a movie or series by its id
+    private static Movie findShowById(int id) {
+        for (Movie movie : movies) {
+            if (movie.getId() == id) {
+                return movie;
+            }
+        }
+        for (Series series : serie) {
+            if (series.getId() == id) {
+                return series;
+            }
+        }
         return null;
     }
 
@@ -720,8 +742,8 @@ public class EntertainmentApp {
             System.out.print("Enter rating (1-10): ");
             int rating = getValidNumber(1,10);
 
-            // Create a Rating object and add it to the list of ratings
-            String id = (movie != null) ? String.valueOf(movie.getId()) : String.valueOf(series.getId());
+            // Store the rating with the ID of the show, because two shows can have the same title
+            int id = (movie != null) ? movie.getId() : series.getId();
             user.getRatings().put(id, rating);
 
             System.out.println("Rating submitted successfully!");
@@ -734,7 +756,7 @@ public class EntertainmentApp {
     // Function to view all ratings submitted by a user
     private static void viewRatings(User user) {
         // Get all ratings submitted by the user
-        Map<String, Integer> userRatings = user.getRatings();
+        Map<Integer, Integer> userRatings = user.getRatings();
 
         // If the user hasn't submitted any ratings yet, print a message and return
         if(userRatings.isEmpty()) {
@@ -744,15 +766,13 @@ public class EntertainmentApp {
 
         // Print the user's ratings
         System.out.println("\n" + user.getFullName() + "'s Ratings:");
-        for (Map.Entry<String, Integer> entry : userRatings.entrySet()) {
+        for (Map.Entry<Integer, Integer> entry : userRatings.entrySet()) {
             // Find the movie or series with the ID of the current rating
-            Movie movie = findMovieByTitleOrId(entry.getKey());
-            Series series = (movie == null) ? findSeriesByTitleOrId(entry.getKey()) : null;
+            Movie show = findShowById(entry.getKey());
 
             // If a movie or series was found, print its title and the user's rating for it
-            if (movie != null || series != null) {
-                String title = (movie != null) ? movie.getTitle() : series.getTitle();
-                System.out.println("Title: " + title + ", Rating: " + entry.getValue());
+            if (show != null) {
+                System.out.println("Title: " + show.getTitle() + ", Rating: " + entry.getValue());
             } else {
                 // If no movie or series was found for the current rating, print a message
                 System.out.println("Entertainment with ID: " + entry.getKey() + " not found.");
@@ -767,18 +787,16 @@ public class EntertainmentApp {
             System.out.println("Ratings from User: " + user.getFullName());
 
             // Get all ratings submitted by the current user
-            Map<String, Integer> userRatings = user.getRatings();
+            Map<Integer, Integer> userRatings = user.getRatings();
 
             // Loop through all ratings submitted by the current user
-            for (Map.Entry<String, Integer> entry : userRatings.entrySet()) {
+            for (Map.Entry<Integer, Integer> entry : userRatings.entrySet()) {
                 // Find the movie or series with the ID of the current rating
-                Movie movie = findMovieByTitleOrId(entry.getKey());
-                Series series = (movie == null) ? findSeriesByTitleOrId(entry.getKey()) : null;
+                Movie show = findShowById(entry.getKey());
 
                 // If a movie or series was found, print its title and the user's rating for it
-                if (movie != null || series != null) {
-                    String title = (movie != null) ? movie.getTitle() : series.getTitle();
-                    System.out.println("Title: " + title + ", Rating: " + entry.getValue());
+                if (show != null) {
+                    System.out.println("Title: " + show.getTitle() + ", Rating: " + entry.getValue());
                 } else {
                     // If no movie or series was found for the current rating, print a message
                     System.out.println("Entertainment with ID: " + entry.getKey() + " not found.");
@@ -873,17 +891,17 @@ public class EntertainmentApp {
         // If a person with the given name is found
         if (selectedPerson != null) {
             // List to store shows the person participated in
-            List<String> showsPersonParticipated = new ArrayList<>();
+            Set<Movie> showsPersonParticipated = new LinkedHashSet<>(); // Series is a kind of Movie
 
             // Check if the person is a director in any movie or series
             for (Movie movie : movies) {
                 if (movie.getDirector().getFullName().equals(selectedPerson.getFullName())) {
-                    showsPersonParticipated.add(movie.getTitle());
+                    showsPersonParticipated.add(movie);
                 }
             }
             for (Series series : serie) {
                 if (series.getDirector().getFullName().equals(selectedPerson.getFullName())) {
-                    showsPersonParticipated.add(series.getTitle());
+                    showsPersonParticipated.add(series);
                 }
             }
 
@@ -891,7 +909,7 @@ public class EntertainmentApp {
             for (Movie movie : movies) {
                 for (Person actor : movie.getActors()) {
                     if (actor.getFullName().equals(selectedPerson.getFullName())) {
-                        showsPersonParticipated.add(movie.getTitle());
+                        showsPersonParticipated.add(movie);
                         break;
                     }
                 }
@@ -899,7 +917,7 @@ public class EntertainmentApp {
             for (Series series : serie) {
                 for (Person actor : series.getActors()) {
                     if (actor.getFullName().equals(selectedPerson.getFullName())) {
-                        showsPersonParticipated.add(series.getTitle());
+                        showsPersonParticipated.add(series);
                         break;
                     }
                 }
@@ -917,23 +935,23 @@ public class EntertainmentApp {
     }
 
     // Function to calculate and display the ratings of the shows a person participated in
-    private static void displayRatingsOfShows(Person selectedPerson, List<String> showsPersonParticipated) {
+    private static void displayRatingsOfShows(Person selectedPerson, Set<Movie> showsPersonParticipated) {
         double highestAverageRating = Double.NEGATIVE_INFINITY;
         String highestRatedShow = "";
         double lowestAverageRating = Double.POSITIVE_INFINITY;
         String lowestRatedShow = "";
 
         // Iterate over the shows the person participated in and find the highest and lowest rated shows
-        for (String show : showsPersonParticipated) {
-            Double averageRating = calculateAverageRatingForShow(show);
+        for (Movie show : showsPersonParticipated) {
+            Double averageRating = calculateAverageRatingForShow(show.getId());
             if (averageRating != null) {
                 if (averageRating > highestAverageRating) {
                     highestAverageRating = averageRating;
-                    highestRatedShow = show;
+                    highestRatedShow = show.getTitle();
                 }
                 if (averageRating < lowestAverageRating) {
                     lowestAverageRating = averageRating;
-                    lowestRatedShow = show;
+                    lowestRatedShow = show.getTitle();
                 }
             }
         }
@@ -948,25 +966,17 @@ public class EntertainmentApp {
     }
 
     // Function to calculate the average rating for a show
-    public static Double calculateAverageRatingForShow(String showTitle) {
+    public static Double calculateAverageRatingForShow(int showId) {
         int totalRating = 0;
         int count = 0;
 
         // Iterate through all users
         for (User user : users.values()) {
-            // Iterate through all the rated shows of the user
-            for (String showId : user.getRatings().keySet()) {
-                // Check if the showId belongs to the showTitle
-                boolean isMovieRatingForShow = findMovieByTitleOrId(showId) != null &&
-                        Objects.requireNonNull(findMovieByTitleOrId(showId)).getTitle().equals(showTitle);
-                boolean isSeriesRatingForShow = findSeriesByTitleOrId(showId) != null &&
-                        Objects.requireNonNull(findSeriesByTitleOrId(showId)).getTitle().equals(showTitle);
-
-                if (isMovieRatingForShow || isSeriesRatingForShow) {
-                    // Add the rating to the total and increment the count
-                    totalRating += user.getRatingForShow(showId);
-                    count++;
-                }
+            Integer rating = user.getRatings().get(showId);
+            if (rating != null) {
+                // Add the rating to the total and increment the count
+                totalRating += rating;
+                count++;
             }
         }
 
@@ -1085,7 +1095,7 @@ public class EntertainmentApp {
         Person beauWillimon = new Person("Beau Willimon", "-", "American", "-");
         Person kevinSpacey = new Person("Kevin Spacey", "26/7/1959", "American", "-");
         Person robinWright = new Person("Robin Wright", "8/4/1966", "American", "-");
-        Person edwardNorton = new Person("Edward Norton", "8/18/1969", "American", "-");
+        Person edwardNorton = new Person("Edward Norton", "18/8/1969", "American", "-");
         Person josephGordonLevitt = new Person("Joseph Gordon-Levitt", "17/2/1981", "American", "-");
         Person laurenceFishburne = new Person("Laurence Fishburne", "30/7/1961", "American", "-");
         Person elijahWood = new Person("Elijah Wood", "28/1/1981", "American", "-");
@@ -1131,27 +1141,21 @@ public class EntertainmentApp {
 
         // Create Movie objects for each famous movie
         // The instantiation follows the format: new Movie("Title", Year, "Genre", "Country", Director Object, List of Actor Objects)
-        // A unique ID is then set for each movie
         // Each movie is then added to the "movies" list
         Movie movie1 = new Movie("Fight Club",1999,"Drama","USA",persons.get("David Fincher"), List.of(persons.get("Brad Pitt"),persons.get("Edward Norton")));
-        movie1.setId(1);
         movies.add(movie1);
 
         Movie movie2 = new Movie("Inception", 2010, "Sci-Fi", "USA", persons.get("Christopher Nolan"), List.of(persons.get("Leonardo DiCaprio"), persons.get("Joseph Gordon-Levitt")));
-        movie2.setId(2);
         movies.add(movie2);
 
         Movie movie3 = new Movie("The Matrix", 1999, "Sci-Fi", "USA", persons.get("Lana Wachowski"), List.of(persons.get("Keanu Reeves"), persons.get("Laurence Fishburne")));
-        movie3.setId(3);
         movies.add(movie3);
 
         Movie movie4 = new Movie("The Lord of the Rings: The Fellowship of the Ring", 2001, "Sci-Fi", "USA", persons.get("Peter Jackson"), List.of(persons.get("Elijah Wood"), persons.get("Ian McKellen")));
-        movie4.setId(4);
         movies.add(movie4);
 
 
         Movie movie5 = new Movie("The Avengers", 2012, "Sci-Fi", "USA", persons.get("Joss Whedon"), List.of(persons.get("Robert Downey Jr."), persons.get("Chris Evans")));
-        movie5.setId(5);
         movies.add(movie5);
     }
 
@@ -1159,27 +1163,21 @@ public class EntertainmentApp {
     private static void registerFamousSeries() {
         // Create Series objects for each famous TV series
         // The instantiation follows the format: new Series("Title", Start Year, "Genre", "Country", Showrunner Object, List of Actor Objects, Total Seasons, Last Season Episodes, End Year)
-        // A unique ID is then set for each series
         // Each series is then added to the "serie" list
         Series gameOfThrones = new Series("Game of Thrones",
                 2011, "Drama, Sci-Fi",
                 "United States", persons.get("David Benioff"), List.of(persons.get("Emilia Clarke"), persons.get("Kit Harington")),
                 8, 10, 2019);
-        gameOfThrones.setId(6);
         Series strangerThings = new Series("Stranger Things", 2016, "Sci-Fi, Horror, Thriller",
                 "United States", persons.get("The Duffer Brothers"), List.of(persons.get("Millie Bobby Brown"), persons.get("Finn Wolfhard")),
                 5, 8, 2022);
-        strangerThings.setId(7);
         Series theOffice = new Series("The Office", 2005, "Comedy", "United States",
                 persons.get("Greg Daniels"), List.of(persons.get("Steve Carell"), persons.get("Rainn Wilson")), 9, 26, 2013);
-        theOffice.setId(8);
         Series sherlock = new Series("Sherlock", 2010, "Crime, Drama, Thriller", "United Kingdom",
                 persons.get("Mark Gatiss"), List.of(persons.get("Benedict Cumberbatch"), persons.get("Martin Freeman")),
                 4, 3, 2017);
-        sherlock.setId(9);
         Series houseOfCards = new Series("House of Cards", 2013, "Drama", "United States",
                 persons.get("Beau Willimon"), List.of(persons.get("Kevin Spacey"), persons.get("Robin Wright")), 6, 13, 2018);
-        houseOfCards.setId(10);
 
         serie.add(gameOfThrones);
         serie.add(strangerThings);

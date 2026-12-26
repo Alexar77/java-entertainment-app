@@ -1,15 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.entertainment;
 
 /**
  *
  * @author Alexa
  */
-import java.util.Random;
 public class Person {
+    private static int nextId = 1; // Every person gets the next number, so IDs never clash
 
     private  String id;
     private  String fullName;
@@ -34,9 +30,7 @@ public class Person {
     }
 
 
-    private String generateId() {
-        Random random = new Random();
-        int randomNumber = random.nextInt(10000) + 1;
-        return String.format("%04d", randomNumber);
+    private static String generateId() {
+        return String.format("%04d", nextId++);
     }
 }

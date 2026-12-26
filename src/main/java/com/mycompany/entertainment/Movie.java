@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.entertainment;
 
 /**
@@ -9,10 +5,11 @@ package com.mycompany.entertainment;
  * @author Alexa
  */
 import java.util.List;
-import java.util.Random;
 import java.util.ArrayList;
 
 public class Movie {
+    private static int nextId = 1; // Every movie and series gets the next number, so IDs never clash
+
     protected int id;
     protected String title;
     protected int yearOfFirstRelease;
@@ -59,17 +56,11 @@ public class Movie {
     }
 
 
-    protected int generateId() {
-        Random random = new Random();
-        return random.nextInt(10000) + 1;
+    private static int generateId() {
+        return nextId++;
     }
 
     public void addActor(Person actor) {
         actors.add(actor);
     }
-
-    public void setId(int id) {
-        this.id = id;
-    }
 }
-
